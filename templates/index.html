@@ -1,0 +1,1555 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GNSS数据处理平台</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #f5f7fa;
+            color: #333;
+        }
+
+        /* 顶部导航栏 */
+        .top-navbar {
+            height: 60px;
+            background: #fff;
+            border-bottom: 1px solid #e8ecef;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 20px;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            font-size: 20px;
+            font-weight: 600;
+            color: #4285f4;
+        }
+
+        .logo i {
+            margin-right: 10px;
+            font-size: 24px;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .user-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: #4285f4;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 500;
+        }
+
+        /* 左侧边栏 */
+        .sidebar {
+            width: 240px;
+            height: 100vh;
+            background: #fff;
+            border-right: 1px solid #e8ecef;
+            position: fixed;
+            left: 0;
+            top: 60px;
+            overflow-y: auto;
+            transition: all 0.3s ease;
+        }
+
+        .sidebar.collapsed {
+            width: 60px;
+        }
+
+        .sidebar-menu {
+            padding: 20px 0;
+        }
+
+        .menu-item {
+            display: flex;
+            align-items: center;
+            padding: 12px 20px;
+            color: #666;
+            text-decoration: none;
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+
+        .menu-item:hover {
+            background: #f8f9ff;
+            color: #4285f4;
+        }
+
+        .menu-item.active {
+            background: #e8f0fe;
+            color: #4285f4;
+            border-right: 3px solid #4285f4;
+        }
+
+        .menu-item i {
+            width: 20px;
+            margin-right: 12px;
+            text-align: center;
+        }
+
+        .sidebar.collapsed .menu-item span {
+            display: none;
+        }
+
+        /* 主内容区 */
+        .main-content {
+            margin-left: 240px;
+            margin-top: 60px;
+            padding: 24px;
+            min-height: calc(100vh - 60px);
+            transition: margin-left 0.3s ease;
+        }
+
+        .sidebar.collapsed + .main-content {
+            margin-left: 60px;
+        }
+
+        /* 页面头部 */
+        .page-header {
+            background: #fff;
+            padding: 24px;
+            border-radius: 8px;
+            margin-bottom: 24px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+        }
+
+        .page-title {
+            font-size: 24px;
+            font-weight: 600;
+            color: #1a1a1a;
+            margin-bottom: 8px;
+        }
+
+        .page-subtitle {
+            color: #666;
+            font-size: 14px;
+        }
+
+        /* 统计卡片 */
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 24px;
+        }
+
+        .stat-card {
+            background: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .stat-number.blue { color: #4285f4; }
+        .stat-number.green { color: #34a853; }
+        .stat-number.orange { color: #fbbc04; }
+        .stat-number.red { color: #ea4335; }
+
+        .stat-label {
+            color: #666;
+            font-size: 14px;
+        }
+
+        /* 操作按钮区 */
+        .action-bar {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 24px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .search-box {
+            flex: 1;
+            max-width: 300px;
+            position: relative;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 10px 40px 10px 16px;
+            border: 1px solid #d9dce0;
+            border-radius: 6px;
+            font-size: 14px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .search-input:focus {
+            border-color: #4285f4;
+        }
+
+        .search-icon {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #666;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            text-decoration: none;
+        }
+
+        .btn-primary {
+            background: #4285f4;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #3367d6;
+        }
+
+        .btn-success {
+            background: #34a853;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #2d8e47;
+        }
+
+        .btn-danger {
+            background: #ea4335;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #d33b2c;
+        }
+
+        .btn-sm {
+            padding: 6px 12px;
+            font-size: 12px;
+        }
+
+        /* 卡片容器 */
+        .card {
+            background: #fff;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+            overflow: hidden;
+        }
+
+        .card-body {
+            padding: 24px;
+        }
+
+        /* 数据表格 */
+        .table-container {
+            overflow-x: auto;
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 1200px;
+        }
+
+        .data-table th,
+        .data-table td {
+            text-align: left;
+            padding: 12px 16px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .data-table th {
+            background: #fafbfc;
+            font-weight: 500;
+            color: #333;
+            font-size: 14px;
+            position: sticky;
+            top: 0;
+        }
+
+        .data-table td {
+            font-size: 14px;
+            color: #666;
+        }
+
+        .data-table tr:hover {
+            background: #fafbfc;
+        }
+
+        /* 行选择 */
+        .row-checkbox {
+            width: 16px;
+            height: 16px;
+            cursor: pointer;
+        }
+
+        /* 状态标签 */
+        .status-badge {
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 500;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .status-success {
+            background: #e8f5e8;
+            color: #2e7d32;
+        }
+
+        .status-warning {
+            background: #fff3e0;
+            color: #f57c00;
+        }
+
+        .status-error {
+            background: #ffebee;
+            color: #d32f2f;
+        }
+
+        .status-info {
+            background: #e3f2fd;
+            color: #1976d2;
+        }
+
+        /* 空状态 */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #999;
+        }
+
+        .empty-state i {
+            font-size: 48px;
+            margin-bottom: 16px;
+            opacity: 0.3;
+        }
+
+        /* 模态框 */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 2000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+        }
+
+        .modal-content {
+            background-color: #fefefe;
+            margin: 15% auto;
+            padding: 20px;
+            border-radius: 8px;
+            width: 80%;
+            max-width: 500px;
+        }
+
+        .close {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .close:hover {
+            color: black;
+        }
+
+        /* 通知消息 */
+        .notification {
+            position: fixed;
+            top: 80px;
+            right: 20px;
+            padding: 16px 20px;
+            border-radius: 6px;
+            color: white;
+            font-weight: 500;
+            z-index: 3000;
+            transform: translateX(400px);
+            transition: transform 0.3s ease;
+        }
+
+        .notification.show {
+            transform: translateX(0);
+        }
+
+        .notification.success {
+            background: #4caf50;
+        }
+
+        .notification.error {
+            background: #f44336;
+        }
+
+        .notification.warning {
+            background: #ff9800;
+        }
+
+        /* 加载动画 */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #4285f4;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* 文件上传区域 */
+        .upload-area {
+            border: 2px dashed #d9dce0;
+            border-radius: 8px;
+            padding: 40px 20px;
+            text-align: center;
+            transition: all 0.2s ease;
+            cursor: pointer;
+            margin: 20px 0;
+        }
+
+        .upload-area:hover {
+            border-color: #4285f4;
+            background: #f8f9ff;
+        }
+
+        .upload-area.dragover {
+            border-color: #4285f4;
+            background: #e8f0fe;
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+            
+            .sidebar.mobile-open {
+                transform: translateX(0);
+            }
+            
+            .main-content {
+                margin-left: 0;
+            }
+            
+            .top-navbar {
+                padding: 0 15px;
+            }
+
+            .stats-row {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .action-bar {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .search-box {
+                max-width: none;
+            }
+        }
+
+        /* 批量操作栏 */
+        .batch-actions {
+            background: #e8f0fe;
+            padding: 12px 20px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            display: none;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .batch-actions.show {
+            display: flex;
+        }
+
+        .batch-info {
+            flex: 1;
+            color: #1976d2;
+            font-weight: 500;
+        }
+
+        /* 配置表单样式 */
+        .config-form {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .config-group {
+            margin-bottom: 20px;
+        }
+
+        .config-label {
+            display: block;
+            font-weight: 500;
+            margin-bottom: 5px;
+            color: #333;
+        }
+
+        .config-description {
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 8px;
+            line-height: 1.4;
+        }
+
+        .config-input {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+
+        .config-buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid #eee;
+        }
+
+        .btn-primary {
+            background: #4285f4;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <!-- 顶部导航栏 -->
+    <div class="top-navbar">
+        <div class="logo">
+            <i class="fas fa-satellite-dish"></i>
+            <span>GNSS数据处理平台</span>
+        </div>
+        <div class="user-info">
+            <span>欢迎，{{ current_user.username if current_user.is_authenticated else '游客' }}</span>
+            <div class="user-avatar">
+                {{ current_user.username[0].upper() if current_user.is_authenticated else 'G' }}
+            </div>
+        </div>
+    </div>
+
+    <!-- 左侧边栏 -->
+    <div class="sidebar" id="sidebar">
+        <div class="sidebar-menu">
+            <a href="{{ url_for('routes.home') }}" class="menu-item active">
+                <i class="fas fa-list-ul"></i>
+                <span>任务列表</span>
+            </a>
+            <div class="menu-item" onclick="showUploadModal()">
+                <i class="fas fa-upload"></i>
+                <span>数据上传</span>
+            </div>
+            <a href="{{ url_for('routes.analysis') }}" class="menu-item">
+                <i class="fas fa-chart-line"></i>
+                <span>结果分析</span>
+            </a>
+            {% if current_user.is_authenticated %}
+            <a href="{{ url_for('routes.logout') }}" class="menu-item">
+                <i class="fas fa-sign-out-alt"></i>
+                <span>退出登录</span>
+            </a>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- 主内容区 -->
+    <div class="main-content">
+        <!-- 页面头部 -->
+        <div class="page-header">
+            <h1 class="page-title">GNSS数据处理中心</h1>
+            <p class="page-subtitle">管理和处理您的GNSS观测数据，生成质量分析报告</p>
+        </div>
+
+        <!-- 统计卡片 -->
+        <div class="stats-row">
+            <div class="stat-card">
+                <div class="stat-number blue">{{ stats.total_tasks if stats else 0 }}</div>
+                <div class="stat-label">总任务数</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number green">{{ stats.completed_tasks if stats else 0 }}</div>
+                <div class="stat-label">已完成</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number orange">{{ stats.pending_tasks if stats else 0 }}</div>
+                <div class="stat-label">处理中</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number red">{{ stats.failed_tasks if stats else 0 }}</div>
+                <div class="stat-label">失败</div>
+            </div>
+        </div>
+
+        <!-- 操作区域 -->
+        <div class="action-bar">
+            <div class="search-box">
+                <input type="text" class="search-input" placeholder="搜索任务名称..." id="searchInput">
+                <i class="fas fa-search search-icon"></i>
+            </div>
+            <button class="btn btn-primary" onclick="showUploadModal()">
+                <i class="fas fa-plus"></i>
+                新建任务
+            </button>
+            <button class="btn btn-danger" onclick="batchDelete()" id="batchDeleteBtn" disabled>
+                <i class="fas fa-trash"></i>
+                批量删除
+            </button>
+        </div>
+
+        <!-- 批量操作提示栏 -->
+        <div class="batch-actions" id="batchActions">
+            <span class="batch-info">已选择 <span id="selectedCount">0</span> 个任务</span>
+            <button class="btn btn-sm btn-danger" onclick="batchDelete()">
+                <i class="fas fa-trash"></i>
+                批量删除
+            </button>
+        </div>
+
+        <!-- 数据展示卡片 -->
+        <div class="card">
+            <div class="card-body">
+                {% if gnss_folders and gnss_folders|length > 0 %}
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>
+                                    <input type="checkbox" class="row-checkbox" id="selectAll" onchange="toggleSelectAll()">
+                                </th>
+                                <th>ID</th>
+                                <th>任务名称</th>
+                                <th>观测数据</th>
+                                <th>星历数据</th>
+                                <th>配置文件</th>
+                                <th>创建时间</th>
+                                <th>任务状态</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="taskTableBody">
+                            {% for folder in gnss_folders %}
+                            <tr data-folder="{{ folder.name }}">
+                                <td>
+                                    <input type="checkbox" class="row-checkbox task-checkbox" 
+                                           value="{{ folder.name }}" onchange="updateBatchActions()">
+                                </td>
+                                <td>{{ loop.index }}</td>
+                                <td>
+                                    <strong>{{ folder.name }}</strong>
+                                    <br>
+                                    <small style="color: #999;">{{ folder.file_count }} 个文件</small>
+                                </td>
+                                <td>
+                                    {% if folder.obs_file_exists %}
+                                    <span class="status-badge status-success">
+                                        <i class="fas fa-check"></i> 已上传
+                                    </span>
+                                    {% else %}
+                                    <span class="status-badge status-warning">
+                                        <i class="fas fa-exclamation-triangle"></i> 未上传
+                                    </span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if folder.nav_exists %}
+                                    <span class="status-badge status-success">
+                                        <i class="fas fa-check"></i> 已获取
+                                    </span>
+                                    {% else %}
+                                    <span class="status-badge status-warning">
+                                        <i class="fas fa-minus"></i> 未获取
+                                    </span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if folder.config_exists %}
+                                    <span class="status-badge status-success">
+                                        <i class="fas fa-check"></i> 已生成
+                                    </span>
+                                    {% else %}
+                                    <span class="status-badge status-warning">
+                                        <i class="fas fa-minus"></i> 未生成
+                                    </span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ folder.create_time }}</td>
+                                <td>
+                                    {% if folder.task_status == 'completed' %}
+                                    <span class="status-badge status-success">
+                                        <i class="fas fa-check-circle"></i> 已完成
+                                    </span>
+                                    {% elif folder.task_status == 'processing' %}
+                                    <span class="status-badge status-info">
+                                        <i class="fas fa-spinner fa-spin"></i> 处理中
+                                    </span>
+                                    {% elif folder.task_status == 'ready' %}
+                                    <span class="status-badge status-warning">
+                                        <i class="fas fa-clock"></i> 就绪
+                                    </span>
+                                    {% else %}
+                                    <span class="status-badge status-warning">
+                                        <i class="fas fa-exclamation-triangle"></i> 不完整
+                                    </span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <div class="action-buttons">
+                                        <!-- 获取星历按钮 -->
+                                        {% if not folder.nav_exists %}
+                                        <button class="btn btn-warning btn-sm run-btn" data-folder-name="{{ folder.name }}" title="获取星历">
+                                            <i class="fas fa-satellite"></i>
+                                        </button>
+                                        {% else %}
+                                        <span class="status-badge status-success btn-sm">
+                                            <i class="fas fa-check"></i>
+                                        </span>
+                                        {% endif %}
+                                        
+                                        <!-- 配置处理信息按钮 -->
+                                        {% if folder.nav_exists %}
+                                        <button class="btn btn-info btn-sm config-btn" data-folder-name="{{ folder.name }}" title="配置处理信息">
+                                            <i class="fas fa-cog"></i>
+                                        </button>
+                                        {% else %}
+                                        <button class="btn btn-secondary btn-sm" disabled title="请先获取星历">
+                                            <i class="fas fa-cog"></i>
+                                        </button>
+                                        {% endif %}
+                                        
+                                        <!-- 运行处理按钮 -->
+                                        {% if folder.config_exists %}
+                                        <button class="btn btn-success btn-sm process-btn" data-folder-name="{{ folder.name }}" title="运行Anubis处理">
+                                            <i class="fas fa-play"></i>
+                                        </button>
+                                        {% else %}
+                                        <button class="btn btn-secondary btn-sm" disabled title="请先配置处理信息">
+                                            <i class="fas fa-play"></i>
+                                        </button>
+                                        {% endif %}
+                                        
+                                        <!-- 一键绘图按钮 -->
+                                        {% if folder.xtr_exists %}
+                                        <button class="btn btn-primary btn-sm plot-btn" data-folder-name="{{ folder.name }}" title="一键绘图">
+                                            <i class="fas fa-chart-line"></i>
+                                        </button>
+                                        {% else %}
+                                        <button class="btn btn-secondary btn-sm" disabled title="请先运行处理生成XTR文件">
+                                            <i class="fas fa-chart-line"></i>
+                                        </button>
+                                        {% endif %}
+                                        
+                                        <!-- 下载按钮 -->
+                                        <button class="btn btn-secondary btn-sm download-btn" data-folder-name="{{ folder.name }}" title="下载文件">
+                                            <i class="fas fa-download"></i>
+                                        </button>
+                                        
+                                        <!-- 删除按钮 -->
+                                        <button class="btn btn-danger btn-sm" onclick="deleteTask('{{ folder.name }}')" title="删除任务">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </div>
+                                    
+                                    <!-- 状态显示区域 -->
+                                    <span class="run-status" id="status-{{ folder.name | replace('.', '_') }}"></span>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="empty-state">
+                    <i class="fas fa-folder-open"></i>
+                    <h3>暂无数据</h3>
+                    <p>还没有上传任何GNSS观测文件</p>
+                    <br>
+                    <button class="btn btn-primary" onclick="showUploadModal()">
+                        <i class="fas fa-upload"></i>
+                        开始上传
+                    </button>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- 文件上传模态框 -->
+    <div id="uploadModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeUploadModal()">&times;</span>
+            <h2>上传GNSS观测文件</h2>
+            <div class="upload-area" id="uploadArea">
+                <i class="fas fa-cloud-upload-alt" style="font-size: 48px; color: #ddd; margin-bottom: 16px;"></i>
+                <p>拖放文件到此处或点击选择文件</p>
+                <p style="font-size: 12px; color: #999; margin-top: 8px;">
+                    支持格式：*.o (如: test1670.25o)
+                </p>
+                <input type="file" id="fileInput" accept=".o" style="display: none;" onchange="handleFileSelect(this)">
+            </div>
+            <div id="uploadProgress" style="display: none;">
+                <div class="loading" style="margin-right: 10px;"></div>
+                正在上传...
+            </div>
+        </div>
+    </div>
+
+    <!-- 配置弹窗 -->
+    <div id="configModal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h3>配置处理信息</h3>
+            <form id="configForm" class="config-form">
+                <div class="config-group">
+                    <label class="config-label">卫星报告列数 (col_sat)</label>
+                    <div class="config-description">在按卫星生成的报告中，设置每行显示多少颗卫星的信息</div>
+                    <input type="number" class="config-input" name="col_sat" value="50" min="1" max="100" readonly>
+                </div>
+                
+                <div class="config-group">
+                    <label class="config-label">多路径计算历元数 (mpx_nep)</label>
+                    <div class="config-description">使用多少个历元（观测时刻）的数据来计算多路径效应</div>
+                    <input type="number" class="config-input" name="mpx_nep" value="15" min="1" max="100">
+                </div>
+                
+                <div class="config-group">
+                    <label class="config-label">多路径检测阈值 (mpx_lim)</label>
+                    <div class="config-description">用于多路径周跳和异常值检测的西格玛（标准差）倍数</div>
+                    <input type="number" class="config-input" name="mpx_lim" value="5" min="1" max="10" step="0.1">
+                </div>
+                
+                <div class="config-group">
+                    <label class="config-label">动态定位模式 (pos_kin)</label>
+                    <div class="config-description">0=静态模式，1=动态/运动模式</div>
+                    <select class="config-input" name="pos_kin">
+                        <option value="0" selected>0 - 静态模式</option>
+                        <option value="1">1 - 动态模式</option>
+                    </select>
+                </div>
+                
+                <div class="config-group">
+                    <label class="config-label">定位解算间隔 (pos_int)</label>
+                    <div class="config-description">每隔多少秒进行一次定位解算</div>
+                    <input type="number" class="config-input" name="pos_int" value="900" min="1" max="3600">
+                </div>
+                
+                <div class="config-group">
+                    <label class="config-label">定位解算高度角 (pos_cut)</label>
+                    <div class="config-description">在进行定位解算时，忽略高度角低于此值的卫星（度）</div>
+                    <input type="number" class="config-input" name="pos_cut" value="5" min="0" max="90">
+                </div>
+                
+                <div class="config-group">
+                    <label class="config-label">用户高度角截止值 (ele_cut)</label>
+                    <div class="config-description">在进行其他数据分析时，忽略高度角低于此值的卫星（度）</div>
+                    <input type="number" class="config-input" name="ele_cut" value="10" min="0" max="90">
+                </div>
+                
+                <div class="config-group">
+                    <label class="config-label">预期观测值来源 (sat_rec)</label>
+                    <div class="config-description">0=仅分析实际接收到信号的卫星，1=分析所有理论上可见的卫星</div>
+                    <select class="config-input" name="sat_rec">
+                        <option value="0" selected>0 - 仅实际接收信号的卫星</option>
+                        <option value="1">1 - 所有理论可见卫星</option>
+                    </select>
+                </div>
+                
+                <div class="config-group">
+                    <label class="config-label">卫星健康状态使用 (use_health)</label>
+                    <div class="config-description">1=仅定位时使用，2=仅统计时使用，3=所有环节都使用</div>
+                    <select class="config-input" name="use_health">
+                        <option value="1">1 - 仅定位时使用</option>
+                        <option value="2">2 - 仅统计时使用</option>
+                        <option value="3" selected>3 - 所有环节都使用</option>
+                    </select>
+                </div>
+                
+                <div class="config-group">
+                    <label class="config-label">时间步长间隔 (int_stp)</label>
+                    <div class="config-description">时间相关报告的采样间隔（秒）</div>
+                    <input type="number" class="config-input" name="int_stp" value="900" min="1" max="3600">
+                </div>
+                
+                <div class="config-group">
+                    <label class="config-label">数据中断识别间隔 (int_gap)</label>
+                    <div class="config-description">超过此时间的数据缺失将被识别为一次"中断"（秒）</div>
+                    <input type="number" class="config-input" name="int_gap" value="600" min="1" max="3600">
+                </div>
+                
+                <div class="config-group">
+                    <label class="config-label">短数据段识别间隔 (int_pcs)</label>
+                    <div class="config-description">短于此时间的连续数据段将被识别为"短数据段"（秒）</div>
+                    <input type="number" class="config-input" name="int_pcs" value="1800" min="1" max="7200">
+                </div>
+                
+                <div class="config-buttons">
+                    <button type="button" class="btn-secondary" id="cancelConfig">取消</button>
+                    <button type="submit" class="btn-primary">确定</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // 全局变量
+        let selectedTasks = new Set();
+        let currentFolderName = '';
+
+        // 页面初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeEventListeners();
+            setupSearch();
+            setupDragDrop();
+        });
+
+        // 初始化事件监听器
+        function initializeEventListeners() {
+            // 侧边栏菜单项点击
+            document.querySelectorAll('.menu-item').forEach(item => {
+                item.addEventListener('click', function() {
+                    if (this.tagName === 'A') return; // 跳过链接元素
+                    document.querySelectorAll('.menu-item').forEach(i => i.classList.remove('active'));
+                    this.classList.add('active');
+                });
+            });
+        }
+
+        // 设置搜索功能
+        function setupSearch() {
+            const searchInput = document.getElementById('searchInput');
+            if (searchInput) {
+                searchInput.addEventListener('input', function() {
+                    const query = this.value.toLowerCase();
+                    const rows = document.querySelectorAll('#taskTableBody tr');
+                    
+                    rows.forEach(row => {
+                        const taskName = row.querySelector('strong').textContent.toLowerCase();
+                        if (taskName.includes(query)) {
+                            row.style.display = '';
+                        } else {
+                            row.style.display = 'none';
+                        }
+                    });
+                });
+            }
+        }
+
+        // 设置拖拽上传
+        function setupDragDrop() {
+            const uploadArea = document.getElementById('uploadArea');
+            if (uploadArea) {
+                uploadArea.addEventListener('click', () => {
+                    document.getElementById('fileInput').click();
+                });
+
+                uploadArea.addEventListener('dragover', (e) => {
+                    e.preventDefault();
+                    uploadArea.classList.add('dragover');
+                });
+
+                uploadArea.addEventListener('dragleave', () => {
+                    uploadArea.classList.remove('dragover');
+                });
+
+                uploadArea.addEventListener('drop', (e) => {
+                    e.preventDefault();
+                    uploadArea.classList.remove('dragover');
+                    const files = e.dataTransfer.files;
+                    if (files.length > 0) {
+                        handleFileUpload(files[0]);
+                    }
+                });
+            }
+        }
+
+        // 显示上传模态框
+        function showUploadModal() {
+            document.getElementById('uploadModal').style.display = 'block';
+        }
+
+        // 关闭上传模态框
+        function closeUploadModal() {
+            document.getElementById('uploadModal').style.display = 'none';
+        }
+
+        // 处理文件选择
+        function handleFileSelect(input) {
+            if (input.files && input.files[0]) {
+                handleFileUpload(input.files[0]);
+            }
+        }
+
+        // 处理文件上传
+        function handleFileUpload(file) {
+            const formData = new FormData();
+            formData.append('file', file);
+
+            document.getElementById('uploadProgress').style.display = 'block';
+
+            fetch('{{ url_for("routes.upload_file") }}', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                document.getElementById('uploadProgress').style.display = 'none';
+                
+                if (data.success) {
+                    showNotification('文件上传成功！', 'success');
+                    closeUploadModal();
+                    setTimeout(() => window.location.reload(), 1000);
+                } else {
+                    showNotification(data.message || '上传失败', 'error');
+                }
+            })
+            .catch(error => {
+                document.getElementById('uploadProgress').style.display = 'none';
+                console.error('Upload error:', error);
+                showNotification('上传失败，请重试', 'error');
+            });
+        }
+
+        // 显示通知
+        function showNotification(message, type = 'info') {
+            const notification = document.createElement('div');
+            notification.className = `notification ${type}`;
+            notification.textContent = message;
+            document.body.appendChild(notification);
+
+            setTimeout(() => notification.classList.add('show'), 100);
+
+            setTimeout(() => {
+                notification.classList.remove('show');
+                setTimeout(() => document.body.removeChild(notification), 300);
+            }, 3000);
+        }
+
+        // 全选/取消全选
+        function toggleSelectAll() {
+            const selectAll = document.getElementById('selectAll');
+            const checkboxes = document.querySelectorAll('.task-checkbox');
+            
+            checkboxes.forEach(checkbox => {
+                checkbox.checked = selectAll.checked;
+                if (selectAll.checked) {
+                    selectedTasks.add(checkbox.value);
+                } else {
+                    selectedTasks.delete(checkbox.value);
+                }
+            });
+            
+            updateBatchActions();
+        }
+
+        // 更新批量操作状态
+        function updateBatchActions() {
+            const checkboxes = document.querySelectorAll('.task-checkbox:checked');
+            selectedTasks.clear();
+            
+            checkboxes.forEach(checkbox => {
+                selectedTasks.add(checkbox.value);
+            });
+
+            const count = selectedTasks.size;
+            document.getElementById('selectedCount').textContent = count;
+            
+            const batchActions = document.getElementById('batchActions');
+            const batchProcessBtn = document.getElementById('batchProcessBtn');
+            const batchDeleteBtn = document.getElementById('batchDeleteBtn');
+            
+            if (count > 0) {
+                batchActions.classList.add('show');
+                batchProcessBtn.disabled = false;
+                batchDeleteBtn.disabled = false;
+            } else {
+                batchActions.classList.remove('show');
+                batchProcessBtn.disabled = true;
+                batchDeleteBtn.disabled = true;
+            }
+
+            // 更新全选状态
+            const totalCheckboxes = document.querySelectorAll('.task-checkbox').length;
+            const selectAll = document.getElementById('selectAll');
+            if (selectAll) {
+                selectAll.indeterminate = count > 0 && count < totalCheckboxes;
+                selectAll.checked = count === totalCheckboxes && count > 0;
+            }
+        }
+
+        // 批量处理
+        function batchProcess() {
+            if (selectedTasks.size === 0) {
+                showNotification('请选择要处理的任务', 'warning');
+                return;
+            }
+
+            const folders = Array.from(selectedTasks);
+            
+            fetch('{{ url_for("routes.batch_process") }}', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ folders: folders })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    showNotification(data.message, 'success');
+                    setTimeout(() => window.location.reload(), 1000);
+                } else {
+                    showNotification(data.message, 'error');
+                }
+            })
+            .catch(error => {
+                console.error('Batch process error:', error);
+                showNotification('批量处理失败', 'error');
+            });
+        }
+
+        // 批量删除
+        function batchDelete() {
+            if (selectedTasks.size === 0) {
+                showNotification('请选择要删除的任务', 'warning');
+                return;
+            }
+
+            if (!confirm(`确定要删除选中的 ${selectedTasks.size} 个任务吗？此操作不可恢复！`)) {
+                return;
+            }
+
+            const folders = Array.from(selectedTasks);
+            
+            fetch('{{ url_for("routes.batch_delete") }}', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ folders: folders })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    showNotification(data.message, 'success');
+                    setTimeout(() => window.location.reload(), 1000);
+                } else {
+                    showNotification(data.message, 'error');
+                }
+            })
+            .catch(error => {
+                console.error('Batch delete error:', error);
+                showNotification('批量删除失败', 'error');
+            });
+        }
+
+        // 显示任务详情
+        function showTaskDetails(folderName) {
+            // 这里可以实现显示任务详细信息的功能
+            showNotification('任务详情功能待实现', 'info');
+        }
+
+        // 处理单个任务
+        function processTask(folderName) {
+            showNotification('开始处理任务: ' + folderName, 'info');
+            
+            // 这里可以调用相应的处理API
+            // 比如获取星历、生成配置、运行Anubis等
+        }
+
+        // 删除单个任务
+        function deleteTask(folderName) {
+            if (!confirm(`确定要删除任务 "${folderName}" 吗？此操作不可恢复！`)) {
+                return;
+            }
+
+            fetch('{{ url_for("routes.batch_delete") }}', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ folders: [folderName] })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    showNotification('任务删除成功', 'success');
+                    setTimeout(() => window.location.reload(), 1000);
+                } else {
+                    showNotification(data.message, 'error');
+                }
+            })
+            .catch(error => {
+                console.error('Delete error:', error);
+                showNotification('删除失败', 'error');
+            });
+        }
+
+        // 响应式菜单切换
+        if (window.innerWidth <= 768) {
+            document.getElementById('sidebar').classList.add('collapsed');
+        }
+
+        // 点击模态框外部关闭
+        window.onclick = function(event) {
+            const modal = document.getElementById('uploadModal');
+            if (event.target == modal) {
+                closeUploadModal();
+            }
+        }
+
+        // 移除重复的事件绑定，统一在DOMContentLoaded中处理
+        document.addEventListener('DOMContentLoaded', function() {
+            // 全局变量
+            let currentFolderName = '';
+            
+            // 获取DOM元素
+            const configForm = document.getElementById('configForm');
+            const configModal = document.getElementById('configModal');
+            const cancelBtn = document.getElementById('cancelConfig');
+            const closeBtn = document.querySelector('#configModal .close');
+            
+            // 配置表单提交事件（只绑定一次）
+            if (configForm) {
+                configForm.addEventListener('submit', function(event) {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    
+                    console.log('配置表单提交，文件夹:', currentFolderName);
+                    
+                    const formData = new FormData(this);
+                    const configData = {};
+                    
+                    for (let [key, value] of formData.entries()) {
+                        configData[key] = value;
+                    }
+                    
+                    fetch('/generate_config', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({
+                            folder_name: currentFolderName,
+                            config: configData
+                        })
+                    })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.success) {
+                            showNotification('配置文件生成成功！', 'success');
+                            configModal.style.display = 'none';
+                            setTimeout(() => window.location.reload(), 1000);
+                        } else {
+                            showNotification('配置文件生成失败：' + data.message, 'error');
+                        }
+                    })
+                    .catch(error => {
+                        console.error('配置生成错误:', error);
+                        showNotification('配置生成失败：' + error.message, 'error');
+                    });
+                });
+            }
+            
+            // 关闭模态框事件
+            if (closeBtn) {
+                closeBtn.addEventListener('click', function() {
+                    configModal.style.display = 'none';
+                });
+            }
+            
+            if (cancelBtn) {
+                cancelBtn.addEventListener('click', function() {
+                    configModal.style.display = 'none';
+                });
+            }
+            
+            // 获取星历按钮事件（只绑定一次）
+            document.querySelectorAll('.run-btn').forEach(button => {
+                button.addEventListener('click', function() {
+                    const folderName = this.dataset.folderName;
+                    const statusId = `status-${folderName.replace(/\./g, '_')}`;
+                    const statusSpan = document.getElementById(statusId);
+
+                    statusSpan.textContent = '处理中...';
+                    statusSpan.style.color = 'orange';
+                    this.disabled = true;
+
+                    fetch('/run_process', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({ folder_name: folderName })
+                    })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.success) {
+                            statusSpan.textContent = '成功: ' + data.message;
+                            statusSpan.style.color = 'green';
+                            setTimeout(() => window.location.reload(), 2000);
+                        } else {
+                            statusSpan.textContent = '失败: ' + data.message;
+                            statusSpan.style.color = 'red';
+                            this.disabled = false;
+                        }
+                    })
+                    .catch(error => {
+                        console.error('处理错误:', error);
+                        statusSpan.textContent = `错误: ${error.message}`;
+                        statusSpan.style.color = 'red';
+                        this.disabled = false;
+                    });
+                });
+            });
+
+            // 配置按钮事件（只绑定一次）
+            document.querySelectorAll('.config-btn').forEach(button => {
+                button.addEventListener('click', function() {
+                    if (this.disabled) {
+                        showNotification('请先获取星历文件！', 'warning');
+                        return;
+                    }
+                    
+                    const folderName = this.dataset.folderName;
+                    console.log('点击配置按钮，文件夹:', folderName);
+                    
+                    fetch(`/check_nav_file/${folderName}`)
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.exists) {
+                            currentFolderName = folderName;
+                            configModal.style.display = 'block';
+                        } else {
+                            showNotification('请先获取星历文件！', 'warning');
+                        }
+                    })
+                    .catch(error => {
+                        console.error('检查导航文件错误:', error);
+                        showNotification('检查导航文件时发生错误，请重试。', 'error');
+                    });
+                });
+            });
+
+            // 运行处理按钮事件（只绑定一次）
+            document.querySelectorAll('.process-btn').forEach(button => {
+                button.addEventListener('click', function() {
+                    const folderName = this.dataset.folderName;
+                    const statusId = `status-${folderName.replace(/\./g, '_')}`;
+                    const statusSpan = document.getElementById(statusId);
+
+                    if (this.disabled) {
+                        showNotification('请先生成配置文件！', 'warning');
+                        return;
+                    }
+
+                    if (!confirm('确定要运行Anubis处理吗？这可能需要一些时间（最长10分钟）。')) {
+                        return;
+                    }
+
+                    statusSpan.textContent = '正在运行Anubis处理...';
+                    statusSpan.style.color = 'orange';
+                    this.disabled = true;
+
+                    const controller = new AbortController();
+                    const timeoutId = setTimeout(() => controller.abort(), 15 * 60 * 1000);
+
+                    fetch('/run_anubis', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({ folder_name: folderName }),
+                        signal: controller.signal
+                    })
+                    .then(response => {
+                        clearTimeout(timeoutId);
+                        if (!response.ok) {
+                            throw new Error(`网络响应错误: ${response.statusText}`);
+                        }
+                        return response.json();
+                    })
+                    .then(data => {
+                        if (data.success) {
+                            statusSpan.textContent = '处理完成';
+                            statusSpan.style.color = 'green';
+                            showNotification('✅ ' + data.message, 'success');
+                            setTimeout(() => window.location.reload(), 3000);
+                        } else {
+                            statusSpan.textContent = '处理失败';
+                            statusSpan.style.color = 'red';
+                            showNotification('❌ ' + data.message, 'error');
+                            this.disabled = false;
+                        }
+                    })
+                    .catch(error => {
+                        clearTimeout(timeoutId);
+                        console.error('Anubis处理错误:', error);
+                        
+                        if (error.name === 'AbortError') {
+                            statusSpan.innerHTML = '处理时间较长，可能仍在后台运行。<br><button onclick="window.location.reload()" style="background: #4285f4; color: white; border: none; padding: 4px 8px; border-radius: 4px; cursor: pointer; margin-top: 5px;">刷新页面查看结果</button>';
+                            statusSpan.style.color = 'orange';
+                            showNotification('⏱️ 处理时间较长，请稍后刷新页面查看结果', 'warning');
+                        } else {
+                            statusSpan.textContent = `处理错误: ${error.message}`;
+                            statusSpan.style.color = 'red';
+                            this.disabled = false;
+                        }
+                    });
+                });
+            });
+
+            // 一键绘图按钮事件（只绑定一次）
+            document.querySelectorAll('.plot-btn').forEach(button => {
+                button.addEventListener('click', function() {
+                    const folderName = this.dataset.folderName;
+                    const statusId = `status-${folderName.replace(/\./g, '_')}`;
+                    const statusSpan = document.getElementById(statusId);
+
+                    if (this.disabled) {
+                        showNotification('请先运行Anubis处理生成XTR文件！', 'warning');
+                        return;
+                    }
+
+                    if (!confirm('确定要运行一键绘图吗？这将生成DOP图表、多路径图表等，可能需要几分钟时间。')) {
+                        return;
+                    }
+
+                    statusSpan.textContent = '正在生成图表...';
+                    statusSpan.style.color = 'orange';
+                    this.disabled = true;
+
+                    fetch('/run_plotting', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({ folder_name: folderName })
+                    })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.success) {
+                            statusSpan.textContent = '成功: ' + data.message;
+                            statusSpan.style.color = 'green';
+                            setTimeout(() => window.location.reload(), 2000);
+                        } else {
+                            statusSpan.textContent = '失败: ' + data.message;
+                            statusSpan.style.color = 'red';
+                            this.disabled = false;
+                        }
+                    })
+                    .catch(error => {
+                        console.error('绘图错误:', error);
+                        statusSpan.textContent = `绘图错误: ${error.message}`;
+                        statusSpan.style.color = 'red';
+                        this.disabled = false;
+                    });
+                });
+            });
+        });
+
+        // 下载按钮事件
+        document.querySelectorAll('.download-btn').forEach(button => {
+            button.addEventListener('click', function() {
+                const folderName = this.dataset.folderName;
+                
+                // 创建下载链接
+                const link = document.createElement('a');
+                link.href = `/download_folder/${folderName}`;
+                link.download = `${folderName}.zip`;
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                
+                showNotification('开始下载文件...', 'info');
+            });
+        });
+
+        // 添加查看分析结果的函数
+        function viewAnalysis(folderName) {
+            // 跳转到分析页面，可以添加文件夹参数用于过滤
+            window.location.href = "{{ url_for('routes.analysis') }}#" + folderName;
+        }
+    </script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

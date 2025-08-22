@@ -1,0 +1,608 @@
+\<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>注册 - GNSS数据处理平台</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #333;
+            padding: 20px 0;
+        }
+
+        .register-container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            padding: 40px;
+            width: 100%;
+            max-width: 480px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            animation: slideUp 0.5s ease;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .logo {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+
+        .logo i {
+            font-size: 48px;
+            color: #4285f4;
+            margin-bottom: 16px;
+        }
+
+        .logo h1 {
+            font-size: 24px;
+            font-weight: 600;
+            color: #1a1a1a;
+            margin-bottom: 8px;
+        }
+
+        .logo p {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .form-group {
+            margin-bottom: 24px;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 500;
+            margin-bottom: 8px;
+            color: #333;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e1e5e9;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: all 0.2s ease;
+            background: #fff;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #4285f4;
+            box-shadow: 0 0 0 3px rgba(66, 133, 244, 0.1);
+        }
+
+        .input-icon {
+            position: relative;
+        }
+
+        .input-icon i {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #999;
+            z-index: 10;
+        }
+
+        .input-icon .form-input {
+            padding-left: 48px;
+        }
+
+        /* 密码强度指示器 */
+        .password-strength {
+            margin-top: 8px;
+            height: 4px;
+            background: #e1e5e9;
+            border-radius: 2px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .strength-bar {
+            height: 100%;
+            width: 0%;
+            transition: all 0.3s ease;
+        }
+
+        .strength-weak { background: #ea4335; width: 33%; }
+        .strength-medium { background: #fbbc04; width: 66%; }
+        .strength-strong { background: #34a853; width: 100%; }
+
+        .strength-text {
+            font-size: 12px;
+            margin-top: 4px;
+            color: #666;
+        }
+
+        /* 密码匹配指示 */
+        .password-match {
+            font-size: 12px;
+            margin-top: 4px;
+            display: none;
+        }
+
+        .match-success {
+            color: #34a853;
+        }
+
+        .match-error {
+            color: #ea4335;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 14px;
+            background: #4285f4;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            margin-bottom: 16px;
+        }
+
+        .btn:hover {
+            background: #3367d6;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(66, 133, 244, 0.3);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .divider {
+            text-align: center;
+            margin: 24px 0;
+            position: relative;
+            color: #999;
+            font-size: 14px;
+        }
+
+        .divider::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: #e1e5e9;
+            z-index: 1;
+        }
+
+        .divider span {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 0 16px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .login-link {
+            text-align: center;
+            color: #666;
+            font-size: 14px;
+        }
+
+        .login-link a {
+            color: #4285f4;
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .login-link a:hover {
+            text-decoration: underline;
+        }
+
+        .flash-messages {
+            margin-bottom: 24px;
+        }
+
+        .flash-message {
+            padding: 12px 16px;
+            border-radius: 6px;
+            margin-bottom: 12px;
+            font-size: 14px;
+        }
+
+        .flash-error {
+            background: #ffebee;
+            color: #c62828;
+            border: 1px solid #ffcdd2;
+        }
+
+        .flash-success {
+            background: #e8f5e8;
+            color: #2e7d32;
+            border: 1px solid #c8e6c9;
+        }
+
+        .flash-info {
+            background: #e3f2fd;
+            color: #1976d2;
+            border: 1px solid #bbdefb;
+        }
+
+        .requirements {
+            background: #f8f9fa;
+            border-radius: 6px;
+            padding: 16px;
+            margin-top: 8px;
+            font-size: 13px;
+        }
+
+        .requirements h4 {
+            margin-bottom: 8px;
+            color: #333;
+            font-size: 14px;
+        }
+
+        .requirement-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 4px;
+            color: #666;
+        }
+
+        .requirement-item i {
+            width: 16px;
+            margin-right: 8px;
+        }
+
+        .requirement-item.valid {
+            color: #34a853;
+        }
+
+        .requirement-item.invalid {
+            color: #ea4335;
+        }
+
+        .loading {
+            display: none;
+            width: 20px;
+            height: 20px;
+            border: 2px solid #ffffff;
+            border-top: 2px solid transparent;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-right: 8px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @media (max-width: 480px) {
+            .register-container {
+                margin: 20px;
+                padding: 32px 24px;
+            }
+            
+            .logo h1 {
+                font-size: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="register-container">
+        <!-- Logo和标题 -->
+        <div class="logo">
+            <i class="fas fa-satellite-dish"></i>
+            <h1>创建账户</h1>
+            <p>加入GNSS数据处理平台</p>
+        </div>
+
+        <!-- Flash消息 -->
+        {% with messages = get_flashed_messages() %}
+        {% if messages %}
+        <div class="flash-messages">
+            {% for message in messages %}
+            <div class="flash-message {{ 'flash-success' if '成功' in message else 'flash-error' }}">
+                <i class="fas {{ 'fa-check-circle' if '成功' in message else 'fa-exclamation-circle' }}"></i>
+                {{ message }}
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+        {% endwith %}
+
+        <!-- 注册表单 -->
+        <form method="post" id="registerForm">
+            <div class="form-group">
+                <label for="username">用户名</label>
+                <div class="input-icon">
+                    <i class="fas fa-user"></i>
+                    <input type="text" id="username" name="username" class="form-input" 
+                           placeholder="请输入用户名" required autocomplete="username">
+                </div>
+                <div class="requirements" id="usernameRequirements" style="display: none;">
+                    <h4>用户名要求：</h4>
+                    <div class="requirement-item" id="usernameLength">
+                        <i class="fas fa-times"></i>
+                        3-20个字符
+                    </div>
+                    <div class="requirement-item" id="usernameChars">
+                        <i class="fas fa-times"></i>
+                        只能包含字母、数字和下划线
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="password">密码</label>
+                <div class="input-icon">
+                    <i class="fas fa-lock"></i>
+                    <input type="password" id="password" name="password" class="form-input" 
+                           placeholder="请输入密码" required autocomplete="new-password">
+                </div>
+                <div class="password-strength">
+                    <div class="strength-bar" id="strengthBar"></div>
+                </div>
+                <div class="strength-text" id="strengthText"></div>
+                
+                <div class="requirements" id="passwordRequirements" style="display: none;">
+                    <h4>密码要求：</h4>
+                    <div class="requirement-item" id="passwordLength">
+                        <i class="fas fa-times"></i>
+                        至少6个字符
+                    </div>
+                    <div class="requirement-item" id="passwordUpper">
+                        <i class="fas fa-times"></i>
+                        包含大写字母
+                    </div>
+                    <div class="requirement-item" id="passwordLower">
+                        <i class="fas fa-times"></i>
+                        包含小写字母
+                    </div>
+                    <div class="requirement-item" id="passwordNumber">
+                        <i class="fas fa-times"></i>
+                        包含数字
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="confirmPassword">确认密码</label>
+                <div class="input-icon">
+                    <i class="fas fa-lock"></i>
+                    <input type="password" id="confirmPassword" name="confirmPassword" class="form-input" 
+                           placeholder="请再次输入密码" required autocomplete="new-password">
+                </div>
+                <div class="password-match" id="passwordMatch"></div>
+            </div>
+
+            <button type="submit" class="btn" id="registerBtn" disabled>
+                <div class="loading" id="registerLoading"></div>
+                <span id="registerText">创建账户</span>
+            </button>
+        </form>
+
+        <!-- 分割线 -->
+        <div class="divider">
+            <span>或</span>
+        </div>
+
+        <!-- 登录链接 -->
+        <div class="login-link">
+            已有账户？<a href="{{ url_for('routes.login') }}">立即登录</a>
+        </div>
+    </div>
+
+    <script>
+        // 表单验证状态
+        let validationState = {
+            username: false,
+            password: false,
+            confirmPassword: false
+        };
+
+        // 用户名验证
+        document.getElementById('username').addEventListener('input', function() {
+            const username = this.value;
+            const requirements = document.getElementById('usernameRequirements');
+            const lengthReq = document.getElementById('usernameLength');
+            const charsReq = document.getElementById('usernameChars');
+            
+            if (username.length > 0) {
+                requirements.style.display = 'block';
+            } else {
+                requirements.style.display = 'none';
+                validationState.username = false;
+                updateSubmitButton();
+                return;
+            }
+
+            // 长度验证
+            if (username.length >= 3 && username.length <= 20) {
+                lengthReq.classList.add('valid');
+                lengthReq.classList.remove('invalid');
+                lengthReq.querySelector('i').className = 'fas fa-check';
+            } else {
+                lengthReq.classList.remove('valid');
+                lengthReq.classList.add('invalid');
+                lengthReq.querySelector('i').className = 'fas fa-times';
+            }
+
+            // 字符验证
+            if (/^[a-zA-Z0-9_]+$/.test(username)) {
+                charsReq.classList.add('valid');
+                charsReq.classList.remove('invalid');
+                charsReq.querySelector('i').className = 'fas fa-check';
+            } else {
+                charsReq.classList.remove('valid');
+                charsReq.classList.add('invalid');
+                charsReq.querySelector('i').className = 'fas fa-times';
+            }
+
+            validationState.username = lengthReq.classList.contains('valid') && 
+                                     charsReq.classList.contains('valid');
+            updateSubmitButton();
+        });
+
+        // 密码强度验证
+        document.getElementById('password').addEventListener('input', function() {
+            const password = this.value;
+            const requirements = document.getElementById('passwordRequirements');
+            const strengthBar = document.getElementById('strengthBar');
+            const strengthText = document.getElementById('strengthText');
+            
+            if (password.length > 0) {
+                requirements.style.display = 'block';
+            } else {
+                requirements.style.display = 'none';
+                strengthBar.className = 'strength-bar';
+                strengthText.textContent = '';
+                validationState.password = false;
+                updateSubmitButton();
+                return;
+            }
+
+            // 检查各项要求
+            const lengthOk = password.length >= 6;
+            const upperOk = /[A-Z]/.test(password);
+            const lowerOk = /[a-z]/.test(password);
+            const numberOk = /\d/.test(password);
+
+            updateRequirement('passwordLength', lengthOk);
+            updateRequirement('passwordUpper', upperOk);
+            updateRequirement('passwordLower', lowerOk);
+            updateRequirement('passwordNumber', numberOk);
+
+            // 计算强度
+            const score = [lengthOk, upperOk, lowerOk, numberOk].filter(Boolean).length;
+            
+            strengthBar.className = 'strength-bar';
+            if (score <= 1) {
+                strengthBar.classList.add('strength-weak');
+                strengthText.textContent = '密码强度：弱';
+                strengthText.style.color = '#ea4335';
+            } else if (score <= 2) {
+                strengthBar.classList.add('strength-medium');
+                strengthText.textContent = '密码强度：中等';
+                strengthText.style.color = '#fbbc04';
+            } else {
+                strengthBar.classList.add('strength-strong');
+                strengthText.textContent = '密码强度：强';
+                strengthText.style.color = '#34a853';
+            }
+
+            validationState.password = score >= 3;
+            updateSubmitButton();
+            
+            // 如果确认密码已填写，重新检查匹配
+            if (document.getElementById('confirmPassword').value) {
+                checkPasswordMatch();
+            }
+        });
+
+        // 确认密码验证
+        document.getElementById('confirmPassword').addEventListener('input', checkPasswordMatch);
+
+        function checkPasswordMatch() {
+            const password = document.getElementById('password').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+            const matchDiv = document.getElementById('passwordMatch');
+
+            if (confirmPassword.length === 0) {
+                matchDiv.style.display = 'none';
+                validationState.confirmPassword = false;
+            } else {
+                matchDiv.style.display = 'block';
+                if (password === confirmPassword) {
+                    matchDiv.className = 'password-match match-success';
+                    matchDiv.innerHTML = '<i class="fas fa-check"></i> 密码匹配';
+                    validationState.confirmPassword = true;
+                } else {
+                    matchDiv.className = 'password-match match-error';
+                    matchDiv.innerHTML = '<i class="fas fa-times"></i> 密码不匹配';
+                    validationState.confirmPassword = false;
+                }
+            }
+            updateSubmitButton();
+        }
+
+        function updateRequirement(id, valid) {
+            const element = document.getElementById(id);
+            if (valid) {
+                element.classList.add('valid');
+                element.classList.remove('invalid');
+                element.querySelector('i').className = 'fas fa-check';
+            } else {
+                element.classList.remove('valid');
+                element.classList.add('invalid');
+                element.querySelector('i').className = 'fas fa-times';
+            }
+        }
+
+        function updateSubmitButton() {
+            const submitBtn = document.getElementById('registerBtn');
+            const allValid = Object.values(validationState).every(valid => valid);
+            
+            submitBtn.disabled = !allValid;
+        }
+
+        // 表单提交处理
+        document.getElementById('registerForm').addEventListener('submit', function(e) {
+            const btn = document.getElementById('registerBtn');
+            const loading = document.getElementById('registerLoading');
+            const text = document.getElementById('registerText');
+            
+            // 显示加载状态
+            btn.disabled = true;
+            loading.style.display = 'inline-block';
+            text.textContent = '创建中...';
+        });
+
+        // 页面加载完成后聚焦用户名输入框
+        window.addEventListener('load', function() {
+            document.getElementById('username').focus();
+        });
+
+        // 输入框焦点效果
+        document.querySelectorAll('.form-input').forEach(input => {
+            input.addEventListener('focus', function() {
+                this.parentElement.style.transform = 'scale(1.02)';
+            });
+            
+            input.addEventListener('blur', function() {
+                this.parentElement.style.transform = 'scale(1)';
+            });
+        });
+    </script>
+</body>
+</html>

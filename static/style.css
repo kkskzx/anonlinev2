@@ -1,0 +1,70 @@
+body {
+    font-family: sans-serif;
+    background-image: url('/static/back.png') !important;
+    background-size: cover !important;
+    background-position: center !important;
+    background-repeat: no-repeat !important;
+    background-attachment: fixed !important;
+    color: #333;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    margin: 0;
+}
+.container {
+    text-align: center;
+    background-color: white;
+    padding: 40px;
+    border-radius: 10px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+}
+h1 {
+    color: #0056b3;
+}
+/* 进度条容器的样式 */
+.progress-bar-container {
+    width: 100%;
+    background-color: #f3f3f3;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    margin-top: 15px;
+    position: relative; /* 用于定位百分比文本 */
+    height: 30px;
+    box-sizing: border-box;
+}
+
+/* 进度条本身的样式 */
+.progress-bar {
+    width: 0%; /* 初始宽度为0，由 JavaScript 更新 */
+    height: 100%;
+    background-color: #4CAF50; /* 绿色 */
+    border-radius: 5px;
+    transition: width 0.4s ease-in-out; /* 让宽度变化有平滑的动画效果 */
+}
+
+/* 进度百分比文本的样式 */
+#progress-text {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    color: #333;
+    font-weight: bold;
+}
+
+/* 上传结果消息的样式 */
+#upload-message {
+    margin-top: 10px;
+    font-size: 1em;
+}
+
+
+
+.container {
+    text-align: center;
+    background-color: rgba(255, 255, 255, 0.9); /* 半透明白色背景 */
+    padding: 40px;
+    border-radius: 10px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+}

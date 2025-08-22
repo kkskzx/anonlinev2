@@ -1,0 +1,273 @@
+<?xml version="1.0"?>
+<QC_GNSS gml:id="GOPE_20150101T000000_20150101T235930" xmlns="https://software.pecny.cz/anubis" xmlns:gml="http://www.opengis.net/gml/3.2" xmlns:xsi="https://www.w3.org/2001/XMLSchema/instance" schemaVersion="1.1">
+  <meta>
+    <created>2025-08-07T15:54:12</created>
+    <program>G-Nut/Anubis [2.3]</program>
+    <settings>
+      <time_beg>2015-01-01T00:00:00</time_beg>
+      <time_end>2015-01-01T23:59:59</time_end>
+      <data_int>30.000</data_int>
+      <elev_min>10.00</elev_min>
+      <system type="GPS" />
+      <system type="GLO" />
+    </settings>
+  </meta>
+  <navi>
+    <system type="GPS" nsat="32">
+      <have>454</have>
+    </system>
+    <system type="GLO" nsat="24">
+      <have>1152</have>
+    </system>
+  </navi>
+  <data>
+    <time_beg>2015-01-01T00:00:00</time_beg>
+    <time_end>2015-01-01T23:59:30</time_end>
+    <data_int>30.00</data_int>
+    <numb_epo>2880</numb_epo>
+    <numb_gap>0</numb_gap>
+    <total>
+      <expt>60230</expt>
+      <have>48403</have>
+      <expt_usr>46052</expt_usr>
+      <have_usr>45242</have_usr>
+      <elev_min>0.00</elev_min>
+      <cyc_slps>893</cyc_slps>
+      <clk_jmps>0</clk_jmps>
+    </total>
+    <excluded>
+      <xbeg>0</xbeg>
+      <xend>0</xend>
+      <xint>0</xint>
+      <xsys>0</xsys>
+    </excluded>
+    <system type="GPS" nsat="31" xele="6">
+      <epo>
+        <expt>2880</expt>
+        <have>2880</have>
+        <dual>2880</dual>
+      </epo>
+      <amb>
+        <nepo>0</nepo>
+        <nsat>68</nsat>
+        <nsig>61</nsig>
+        <nslp>164</nslp>
+      </amb>
+      <bnd type="code">
+        <xepo>0</xepo>
+        <xsat>1770</xsat>
+      </bnd>
+      <bnd type="phase">
+        <xepo>0</xepo>
+        <xsat>2878</xsat>
+      </bnd>
+      <obs type="P1">
+        <nsat>31</nsat>
+        <expt>33002</expt>
+        <have>22805</have>
+        <expt_usr>24520</expt_usr>
+        <have_usr>21781</have_usr>
+        <mpth>32.8</mpth>
+      </obs>
+      <obs type="P2">
+        <nsat>31</nsat>
+        <expt>33002</expt>
+        <have>22805</have>
+        <expt_usr>24520</expt_usr>
+        <have_usr>21781</have_usr>
+        <mpth>32.8</mpth>
+      </obs>
+      <obs type="C1">
+        <nsat>31</nsat>
+        <expt>33005</expt>
+        <have>25683</have>
+        <expt_usr>24523</expt_usr>
+        <have_usr>24172</have_usr>
+        <mpth>32.0</mpth>
+      </obs>
+      <obs type="C2">
+        <nsat>15</nsat>
+        <expt>33000</expt>
+        <have>12517</have>
+        <expt_usr>24518</expt_usr>
+        <have_usr>11827</have_usr>
+        <mpth>36.0</mpth>
+      </obs>
+      <obs type="L1">
+        <nsat>31</nsat>
+        <expt>33005</expt>
+        <have>25683</have>
+        <expt_usr>24523</expt_usr>
+        <have_usr>24172</have_usr>
+        <slps>82</slps>
+      </obs>
+      <obs type="L2">
+        <nsat>31</nsat>
+        <expt>33002</expt>
+        <have>22805</have>
+        <expt_usr>24520</expt_usr>
+        <have_usr>21781</have_usr>
+        <slps>82</slps>
+      </obs>
+      <obs type="S1">
+        <nsat>31</nsat>
+        <expt>33005</expt>
+        <have>25683</have>
+        <expt_usr>24523</expt_usr>
+        <have_usr>24172</have_usr>
+      </obs>
+      <obs type="S2">
+        <nsat>31</nsat>
+        <expt>32999</expt>
+        <have>22682</have>
+        <expt_usr>24518</expt_usr>
+        <have_usr>21764</have_usr>
+      </obs>
+    </system>
+    <system type="GLO" nsat="24" xele="11">
+      <epo>
+        <expt>2880</expt>
+        <have>2880</have>
+        <dual>2880</dual>
+      </epo>
+      <amb>
+        <nepo>0</nepo>
+        <nsat>88</nsat>
+        <nsig>325</nsig>
+        <nslp>1622</nslp>
+      </amb>
+      <bnd type="code">
+        <xepo>0</xepo>
+        <xsat>1696</xsat>
+      </bnd>
+      <bnd type="phase">
+        <xepo>0</xepo>
+        <xsat>2116</xsat>
+      </bnd>
+      <obs type="P1">
+        <nsat>24</nsat>
+        <expt>27225</expt>
+        <have>22665</have>
+        <expt_usr>21529</expt_usr>
+        <have_usr>21020</have_usr>
+        <mpth>69.9</mpth>
+      </obs>
+      <obs type="P2">
+        <nsat>24</nsat>
+        <expt>27217</expt>
+        <have>20604</have>
+        <expt_usr>21522</expt_usr>
+        <have_usr>19925</have_usr>
+        <mpth>73.7</mpth>
+      </obs>
+      <obs type="C1">
+        <nsat>24</nsat>
+        <expt>27225</expt>
+        <have>22720</have>
+        <expt_usr>21529</expt_usr>
+        <have_usr>21070</have_usr>
+        <mpth>43.7</mpth>
+      </obs>
+      <obs type="C2">
+        <nsat>24</nsat>
+        <expt>27216</expt>
+        <have>19681</have>
+        <expt_usr>21521</expt_usr>
+        <have_usr>18986</have_usr>
+        <mpth>68.5</mpth>
+      </obs>
+      <obs type="L1">
+        <nsat>24</nsat>
+        <expt>27225</expt>
+        <have>22720</have>
+        <expt_usr>21529</expt_usr>
+        <have_usr>21070</have_usr>
+        <slps>811</slps>
+      </obs>
+      <obs type="L2">
+        <nsat>24</nsat>
+        <expt>27217</expt>
+        <have>20604</have>
+        <expt_usr>21522</expt_usr>
+        <have_usr>19925</have_usr>
+        <slps>811</slps>
+      </obs>
+      <obs type="S1">
+        <nsat>24</nsat>
+        <expt>27225</expt>
+        <have>22720</have>
+        <expt_usr>21529</expt_usr>
+        <have_usr>21070</have_usr>
+      </obs>
+      <obs type="S2">
+        <nsat>24</nsat>
+        <expt>27217</expt>
+        <have>20604</have>
+        <expt_usr>21522</expt_usr>
+        <have_usr>19925</have_usr>
+      </obs>
+    </system>
+    <position type="GPS" source="analysis">
+      <coordinate>
+        <gml:Point gml:id="GPS_analysis">
+          <gml:pos>3979316.447 1050312.634 4857067.674</gml:pos>
+        </gml:Point>
+      </coordinate>
+      <deviation>
+        <axis name="X">1.405</axis>
+        <axis name="Y">0.793</axis>
+        <axis name="Z">1.726</axis>
+      </deviation>
+    </position>
+    <position type="GLO" source="analysis">
+      <coordinate>
+        <gml:Point gml:id="GLO_analysis">
+          <gml:pos>3979316.605 1050312.442 4857068.673</gml:pos>
+        </gml:Point>
+      </coordinate>
+      <deviation>
+        <axis name="X">7.538</axis>
+        <axis name="Y">3.527</axis>
+        <axis name="Z">6.353</axis>
+      </deviation>
+    </position>
+  </data>
+  <head file_numb="1">
+    <file_name>gope0010.15o</file_name>
+    <file_md5sum>80948a6bc5a900d919e457ae3e2ba3fd</file_md5sum>
+    <file_format>RINEX2.11</file_format>
+    <site_id>GOPE</site_id>
+    <marker_name>GOPE</marker_name>
+    <marker_numb>11502M002</marker_numb>
+    <receiver_type>TPS NETG3</receiver_type>
+    <receiver_numb>01308</receiver_numb>
+    <receiver_vers>4.0 Aug,03,2012</receiver_vers>
+    <antenna_type>TPSCR.G3</antenna_type>
+    <antenna_dome>TPSH</antenna_dome>
+    <antenna_numb>30161</antenna_numb>
+    <software>TPS2RIN&amp;BALRNX</software>
+    <data_int>30.000</data_int>
+    <position type="GNS" source="rinex_header">
+      <coordinate>
+        <gml:Point gml:id="rinex_header">
+          <gml:pos>3979316.439 1050312.253 4857066.904</gml:pos>
+        </gml:Point>
+      </coordinate>
+      <eccentricity>
+        <axis name="N">0.0000</axis>
+        <axis name="E">0.0000</axis>
+        <axis name="U">0.1114</axis>
+      </eccentricity>
+    </position>
+    <system type="GNS">
+      <obs type="C1" />
+      <obs type="P1" />
+      <obs type="P2" />
+      <obs type="C2" />
+      <obs type="L1" />
+      <obs type="L2" />
+      <obs type="S1" />
+      <obs type="S2" />
+    </system>
+  </head>
+</QC_GNSS>

@@ -1,0 +1,66 @@
+version: '3.8'
+
+services:
+  anonline_v2:
+    build: 
+      context: .
+      dockerfile: Dockerfile
+    container_name: anonline_v2
+    ports:
+      - "8080:8080"
+    volumes:
+      # 持久化用户上传数据
+      - uploads_data:/app/uploads
+      # 持久化数据库
+      - db_data:/app/instance
+    environment:
+      - FLASK_ENV=production
+      - FLASK_DEBUG=False
+      - SECRET_KEY=${SECRET_KEY:-your-super-secret-key-change-this}
+      - PYTHONUNBUFFERED=1
+    restart: unless-stopped
+    networks:
+      - anonline_network
+    # 资源限制
+    deploy:
+      resources:
+        limits:
+          memory: 2G
+          cpus: '1.0'
+        reservations:
+          memory: 512M
+          cpus: '0.5'
+    # 健康检查
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+
+  # 可选：添加nginx反向代理
+  nginx:
+    image: nginx:alpine
+    container_name: anonline_nginx
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./ssl:/etc/nginx/ssl:ro  # SSL证书目录
+    depends_on:
+      anonline_v2:
+        condition: service_healthy
+    networks:
+      - anonline_network
+    restart: unless-stopped
+
+networks:
+  anonline_network:
+    driver: bridge
+
+volumes:
+  uploads_data:
+    driver: local
+  db_data:
+    driver: local
